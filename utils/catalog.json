@@ -1,0 +1,167 @@
+[
+  {
+    "id": "accounts.core",
+    "name": "Accounts - Core",
+    "category": "Banking",
+    "product_family": "IBS",
+    "tier": "Standard",
+    "description": "Open, read, update, and close deposit accounts (checking, savings, money market).",
+    "when_to_use": "Use as the system of record for any retail or commercial deposit account lifecycle.",
+    "prerequisites": ["identity.kyc"],
+    "sample_request": "POST /accounts\nAuthorization: Bearer {{access_token}}\n{\n  \"customer_id\": \"cust_123\",\n  \"product_code\": \"DDA\",\n  \"initial_deposit\": 100.00\n}"
+  },
+  {
+    "id": "accounts.balances",
+    "name": "Accounts - Balances & Transactions",
+    "category": "Banking",
+    "product_family": "IBS",
+    "tier": "Standard",
+    "description": "Retrieve current/available balances and paginated transaction history for an account.",
+    "when_to_use": "Use for in-app account dashboards, statement views, and reconciliation feeds.",
+    "prerequisites": ["accounts.core"],
+    "sample_request": "GET /accounts/{account_id}/transactions?from=2026-01-01&to=2026-01-31\nAuthorization: Bearer {{access_token}}"
+  },
+  {
+    "id": "identity.kyc",
+    "name": "Identity & KYC",
+    "category": "Onboarding",
+    "product_family": "RiskShield",
+    "tier": "Standard",
+    "description": "Verify customer identity, perform watchlist/sanctions screening, and return a KYC decision.",
+    "when_to_use": "Use during account onboarding before opening any deposit, card, or payments product.",
+    "prerequisites": [],
+    "sample_request": "POST /identity/verify\nAuthorization: Bearer {{access_token}}\n{\n  \"first_name\": \"Jane\",\n  \"last_name\": \"Doe\",\n  \"dob\": \"1985-04-12\",\n  \"ssn_last4\": \"1234\"\n}"
+  },
+  {
+    "id": "payments.ach",
+    "name": "Payments - ACH",
+    "category": "Payments",
+    "product_family": "PayDirect",
+    "tier": "Standard",
+    "description": "Originate and track ACH credits and debits (NACHA-compliant) between accounts.",
+    "when_to_use": "Use for low-cost batch transfers, payroll, recurring bill pay, and account funding.",
+    "prerequisites": ["accounts.core"],
+    "sample_request": "POST /payments/ach\nAuthorization: Bearer {{access_token}}\n{\n  \"source_account_id\": \"acct_abc\",\n  \"destination_routing\": \"021000021\",\n  \"destination_account\": \"123456789\",\n  \"amount\": 250.00,\n  \"sec_code\": \"PPD\"\n}"
+  },
+  {
+    "id": "payments.wire",
+    "name": "Payments - Wire",
+    "category": "Payments",
+    "product_family": "PayDirect",
+    "tier": "Premium",
+    "description": "Send and receive domestic and international wire transfers (Fedwire/SWIFT).",
+    "when_to_use": "Use for same-day, high-value, irrevocable transfers where ACH is too slow.",
+    "prerequisites": ["accounts.core", "identity.kyc"],
+    "sample_request": "POST /payments/wire\nAuthorization: Bearer {{access_token}}\n{\n  \"source_account_id\": \"acct_abc\",\n  \"beneficiary\": {\"name\": \"Acme Corp\", \"account\": \"987654\", \"bic\": \"CHASUS33\"},\n  \"amount\": 50000.00,\n  \"currency\": \"USD\"\n}"
+  },
+  {
+    "id": "payments.rtp",
+    "name": "Payments - Real-Time (RTP/FedNow)",
+    "category": "Payments",
+    "product_family": "PayDirect",
+    "tier": "Premium",
+    "description": "Send instant, 24/7 push payments over RTP and FedNow rails with immediate settlement.",
+    "when_to_use": "Use when funds must be available to the recipient within seconds, any time of day.",
+    "prerequisites": ["accounts.core"],
+    "sample_request": "POST /payments/rtp\nAuthorization: Bearer {{access_token}}\n{\n  \"source_account_id\": \"acct_abc\",\n  \"destination_token\": \"tok_xyz\",\n  \"amount\": 75.50\n}"
+  },
+  {
+    "id": "cards.issuing",
+    "name": "Cards - Issuing",
+    "category": "Cards",
+    "product_family": "CardOne",
+    "tier": "Standard",
+    "description": "Issue virtual and physical debit/credit cards linked to an account.",
+    "when_to_use": "Use to provision new cards for customers or for expense/payouts programs.",
+    "prerequisites": ["accounts.core", "identity.kyc"],
+    "sample_request": "POST /cards\nAuthorization: Bearer {{access_token}}\n{\n  \"account_id\": \"acct_abc\",\n  \"card_type\": \"virtual_debit\",\n  \"cardholder_name\": \"Jane Doe\"\n}"
+  },
+  {
+    "id": "cards.authorizations",
+    "name": "Cards - Authorizations",
+    "category": "Cards",
+    "product_family": "CardOne",
+    "tier": "Standard",
+    "description": "Stream real-time authorization events; approve, decline, or partially authorize transactions.",
+    "when_to_use": "Use to implement spend controls, fraud rules, or just-in-time funding.",
+    "prerequisites": ["cards.issuing"],
+    "sample_request": "POST /cards/authorizations/{auth_id}/decision\nAuthorization: Bearer {{access_token}}\n{\n  \"decision\": \"approve\",\n  \"approved_amount\": 19.99\n}"
+  },
+  {
+    "id": "reconciliation.feed",
+    "name": "Reconciliation Feed",
+    "category": "Reconciliation",
+    "product_family": "Recon360",
+    "tier": "Standard",
+    "description": "Daily settlement, posting, and reconciliation files across deposits, payments, and cards.",
+    "when_to_use": "Use to reconcile ledger entries with marketplace-side settlement and produce end-of-day reports.",
+    "prerequisites": ["accounts.balances"],
+    "sample_request": "GET /reconciliation/files?date=2026-01-15\nAuthorization: Bearer {{access_token}}"
+  },
+  {
+    "id": "fraud.monitoring",
+    "name": "Fraud Monitoring",
+    "category": "Risk",
+    "product_family": "RiskShield",
+    "tier": "Premium",
+    "description": "Score transactions for fraud risk; trigger holds, alerts, and case management workflows.",
+    "when_to_use": "Use on every monetary transaction (payments, card auths) to detect anomalies in real time.",
+    "prerequisites": [],
+    "sample_request": "POST /fraud/score\nAuthorization: Bearer {{access_token}}\n{\n  \"event_type\": \"card_auth\",\n  \"amount\": 419.00,\n  \"merchant_mcc\": \"5732\"\n}"
+  },
+  {
+    "id": "loans.origination",
+    "name": "Loans - Origination",
+    "category": "Lending",
+    "product_family": "Optis",
+    "tier": "Standard",
+    "description": "Submit and decision loan applications (personal, auto, small business).",
+    "when_to_use": "Use to offer credit products in-app; pairs with KYC and credit-bureau pulls.",
+    "prerequisites": ["identity.kyc"],
+    "sample_request": "POST /loans/applications\nAuthorization: Bearer {{access_token}}\n{\n  \"customer_id\": \"cust_123\",\n  \"product\": \"personal_unsecured\",\n  \"amount\": 10000,\n  \"term_months\": 36\n}"
+  },
+  {
+    "id": "loans.servicing",
+    "name": "Loans - Servicing",
+    "category": "Lending",
+    "product_family": "Optis",
+    "tier": "Standard",
+    "description": "Manage active loans: balances, payments, payoff quotes, statements.",
+    "when_to_use": "Use after a loan is booked to support repayments and customer self-service.",
+    "prerequisites": ["loans.origination"],
+    "sample_request": "GET /loans/{loan_id}/payoff\nAuthorization: Bearer {{access_token}}"
+  },
+  {
+    "id": "wealth.portfolio",
+    "name": "Wealth - Portfolio",
+    "category": "Wealth",
+    "product_family": "Unity",
+    "tier": "Premium",
+    "description": "Retrieve client portfolios, holdings, allocations, and performance.",
+    "when_to_use": "Use for advisor dashboards and client-facing wealth views.",
+    "prerequisites": [],
+    "sample_request": "GET /wealth/portfolios/{portfolio_id}\nAuthorization: Bearer {{access_token}}"
+  },
+  {
+    "id": "wealth.trading",
+    "name": "Wealth - Trading",
+    "category": "Wealth",
+    "product_family": "Unity",
+    "tier": "Premium",
+    "description": "Place, amend, and cancel equity and fund orders against a portfolio.",
+    "when_to_use": "Use to execute managed-account trades or client-directed orders.",
+    "prerequisites": ["wealth.portfolio"],
+    "sample_request": "POST /wealth/orders\nAuthorization: Bearer {{access_token}}\n{\n  \"portfolio_id\": \"pf_001\",\n  \"symbol\": \"AAPL\",\n  \"side\": \"buy\",\n  \"quantity\": 10\n}"
+  },
+  {
+    "id": "auth.oauth",
+    "name": "Authentication - OAuth 2.0",
+    "category": "Platform",
+    "product_family": "Platform",
+    "tier": "Standard",
+    "description": "Issue and refresh OAuth 2.0 access tokens for all marketplace API calls.",
+    "when_to_use": "Required for every other API; exchange client credentials for a bearer token.",
+    "prerequisites": [],
+    "sample_request": "POST /oauth/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials&client_id={{client_id}}&client_secret={{client_secret}}"
+  }
+]
