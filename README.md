@@ -72,7 +72,6 @@ ANTHROPIC_API_KEY=sk-ant-...
 LANGSMITH_API_KEY=lsv2_...
 LANGSMITH_PROJECT=financial-api-solution-builder
 LANGSMITH_TRACING=true
-LANGSMITH_DEPLOYMENT_URL=                 # leave blank until deploying
 ```
 
 ### Run
@@ -126,23 +125,9 @@ Two evaluators ship out of the box:
 
 Results appear under **Experiments** in your LangSmith project.
 
-## Deploying to LangSmith Deployments
+## Deployment
 
-`langgraph.json` is pre-configured. The high-level flow:
-
-1. Push your fork to GitHub.
-2. In LangSmith → **Deployments → New deployment**, connect the repo and branch.
-3. **Set environment variables on the deployment** (your local `.env` is gitignored and not shipped):
-   - `ANTHROPIC_API_KEY` — required.
-   - `LANGSMITH_API_KEY` — only if the deployed graph should also write traces.
-4. Trigger the deploy, then verify in **Studio** with one of the example queries.
-5. Copy the deployment URL and add it to your local `.env`:
-   ```dotenv
-   LANGSMITH_DEPLOYMENT_URL=https://<your-deployment>.us.langgraph.app
-   ```
-6. Restart Streamlit. The sidebar will show **🟢 Remote** and all turns route through the deployed graph via the LangGraph SDK.
-
-Skipping step 3 is the most common failure — it surfaces as `Could not resolve authentication method...` in Studio.
+A `langgraph.json` is included so the agent can be deployed to [LangSmith Deployments](https://docs.smith.langchain.com/). See the LangSmith Deployments documentation for the current setup steps.
 
 ## Repository layout
 
@@ -178,6 +163,4 @@ This template is meant to be forked and adapted. The most common swap-in points:
 |---|---|
 | Agent doesn't respond locally | `ANTHROPIC_API_KEY` missing or invalid in `.env` |
 | No traces in LangSmith | `LANGSMITH_TRACING=true` not set, or `LANGSMITH_API_KEY` invalid |
-| Deployment errors: "Could not resolve authentication method" | `ANTHROPIC_API_KEY` not set on the deployment |
-| Streamlit shows **Remote** but errors on send | Deployment env vars missing — verify in Studio first |
 | Artifacts panel never appears | The implementation workflow hasn't run yet — try the "Build it" example query |
